@@ -22,8 +22,8 @@ export const RealtimeDemo = () => {
     startMic,
     stopMic,
   } = useRealtime({
-    model: "gpt-realtime",
-    voice: "verse",
+    provider: "google",
+    model: "models/gemini-3.1-flash-live-preview",
     instructions: "You are a helpful assistant. Keep your responses concise.",
   });
 
