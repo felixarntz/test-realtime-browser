@@ -6,22 +6,30 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "biome check",
-    "format": "biome format --write"
+    "check": "ultracite check",
+    "fix": "ultracite fix",
+    "prepare": "husky",
+    "typecheck": "tsc --noEmit",
+    "doctor": "ultracite doctor"
   },
   "dependencies": {
+    "@ai-sdk/react": "^3.0.143",
+    "ai": "^6.0.141",
     "next": "16.2.1",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.2.0",
+    "@biomejs/biome": "2.4.7",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "husky": "^9.1.7",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "ultracite": "7.3.2"
   },
   "ignoreScripts": [
     "sharp",
