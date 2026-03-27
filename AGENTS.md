@@ -1,3 +1,23 @@
+# AI SDK Realtime Test App
+
+This is a Next.js app which tests implementing a realtime AI API connection, in preparation for supporting a realtime AI API abstraction in the AI SDK.
+
+We support the following providers:
+
+- Google
+  - https://ai.google.dev/gemini-api/docs/live-api/get-started-websocket
+  - https://ai.google.dev/api/live#websocket-connection
+  - https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens#create-a-token
+- OpenAI
+  - https://developers.openai.com/api/docs/guides/realtime-websocket?connection-example=websocket#sending-and-receiving-events
+  - https://developers.openai.com/api/docs/guides/realtime-conversations
+  - https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create
+- xAI
+  - https://docs.x.ai/developers/model-capabilities/audio/voice-agent#voice-agent-api
+  - https://docs.x.ai/developers/rest-api-reference/inference/voice#create-client-secret
+
+This is a project for exploration and testing. While we want to explore towards an abstraction, let's scope code to each provider for now to individually use and debug. This is not production code, and never will be. It's fine to heavily `console.log` etc for testing.
+
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
