@@ -89,7 +89,11 @@ export const useRealtime = (opts: {
             input_audio_format: "pcm16",
             output_audio_format: "pcm16",
             input_audio_transcription: { model: "gpt-4o-mini-transcribe" },
-            turn_detection: { type: "server_vad" },
+            turn_detection: {
+              type: "server_vad",
+              threshold: 0.8,
+              silence_duration_ms: 1000,
+            },
           },
         });
       };
@@ -172,7 +176,6 @@ export const useRealtime = (opts: {
 
     const ws = wsRef.current;
     if (ws) {
-      console.log("[useRealtime] committing buffer and requesting response");
       ws.send({ type: "input_audio_buffer.commit" });
       ws.send({ type: "response.create" });
     }
