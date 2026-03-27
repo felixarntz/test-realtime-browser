@@ -1,8 +1,31 @@
 "use client";
 
 import { Mic, MicOff, Phone, PhoneOff } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useRealtime } from "@/hooks/use-realtime";
+
+const MODEL_OPTIONS = [
+  {
+    value: "google:models/gemini-3.1-flash-live-preview",
+    provider: "google" as const,
+    model: "models/gemini-3.1-flash-live-preview",
+    label: "Google — models/gemini-3.1-flash-live-preview",
+  },
+  {
+    value: "openai:gpt-realtime",
+    provider: "openai" as const,
+    model: "gpt-realtime",
+    label: "OpenAI — gpt-realtime",
+  },
+];
 
 const STATUS_COLORS: Record<string, string> = {
   disconnected: "bg-zinc-400",
@@ -12,6 +35,10 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export const RealtimeDemo = () => {
+  const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0].value);
+  const activeOption =
+    MODEL_OPTIONS.find((o) => o.value === selectedModel) ?? MODEL_OPTIONS[0];
+
   const {
     status,
     transcript,
@@ -22,8 +49,8 @@ export const RealtimeDemo = () => {
     startMic,
     stopMic,
   } = useRealtime({
-    provider: "google",
-    model: "models/gemini-3.1-flash-live-preview",
+    provider: activeOption.provider,
+    model: activeOption.model,
     instructions: "You are a helpful assistant. Keep your responses concise.",
   });
 
@@ -32,6 +59,23 @@ export const RealtimeDemo = () => {
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6">
+      <Select
+        disabled={isConnected || isConnecting}
+        onValueChange={setSelectedModel}
+        value={selectedModel}
+      >
+        <SelectTrigger className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {MODEL_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className={`h-3 w-3 rounded-full ${STATUS_COLORS[status]}`} />
