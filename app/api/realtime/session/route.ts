@@ -1,3 +1,5 @@
+import { TOOLS } from "@/lib/realtime/tools";
+
 const OPENAI_SESSIONS_URL = "https://api.openai.com/v1/realtime/sessions";
 const GOOGLE_AUTH_TOKENS_URL =
   "https://generativelanguage.googleapis.com/v1alpha/auth_tokens";
@@ -63,6 +65,15 @@ const createGoogleSession = async (opts: { model: string }) => {
           generationConfig: {
             responseModalities: ["AUDIO"],
           },
+          tools: [
+            {
+              functionDeclarations: TOOLS.map((t) => ({
+                name: t.name,
+                description: t.description,
+                parameters: t.parameters,
+              })),
+            },
+          ],
         },
       }),
     }

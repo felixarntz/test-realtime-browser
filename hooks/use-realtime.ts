@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createAudioPlayer, createMicCapture } from "@/lib/realtime/audio";
 import { GoogleWebSocket } from "@/lib/realtime/google-websocket";
 import { OpenAIWebSocket } from "@/lib/realtime/openai-websocket";
+import { executeToolCall, TOOLS } from "@/lib/realtime/tools";
 
 type ConnectionState = "disconnected" | "connecting" | "connected" | "error";
 type ProviderId = "openai" | "google" | "xai";
@@ -112,6 +113,8 @@ export const useRealtime = (opts: RealtimeOpts) => {
               threshold: 0.8,
               silence_duration_ms: 1000,
             },
+            tools: TOOLS.map((t) => ({ type: "function", ...t })),
+            tool_choice: "auto",
           },
         });
       };
@@ -132,6 +135,33 @@ export const useRealtime = (opts: RealtimeOpts) => {
             console.log("[useRealtime] speech started, stopping playback");
             audioPlayerRef.current?.stop();
             break;
+          case "response.output_item.done": {
+            const item = data.item;
+            if (item?.type === "function_call") {
+              console.log(
+                "[useRealtime] OpenAI tool call:",
+                item.name,
+                item.arguments
+              );
+              const args = JSON.parse(item.arguments);
+              setTranscript(
+                (prev) =>
+                  `${prev}\n[Tool call: ${item.name}(${JSON.stringify(args)})]\n`
+              );
+              const result = executeToolCall({ name: item.name, args });
+              setTranscript((prev) => `${prev}[Tool result: ${result}]\n`);
+              ws.send({
+                type: "conversation.item.create",
+                item: {
+                  type: "function_call_output",
+                  call_id: item.call_id,
+                  output: result,
+                },
+              });
+              ws.send({ type: "response.create" });
+            }
+            break;
+          }
           case "error":
             console.error("[useRealtime] error:", data.error);
             setError(data.error?.message ?? "Unknown error");
@@ -171,6 +201,37 @@ export const useRealtime = (opts: RealtimeOpts) => {
 
       // biome-ignore lint/suspicious/noExplicitAny: exploring, no strict event types yet
       ws.onMessage = (data: any) => {
+        if (data.toolCall) {
+          console.log("[useRealtime] Google tool call:", data.toolCall);
+          const functionResponses = data.toolCall.functionCalls.map(
+            // biome-ignore lint/suspicious/noExplicitAny: exploring, no strict event types yet
+            (fc: any) => {
+              const args = fc.args ?? {};
+              setTranscript(
+                (prev) =>
+                  `${prev}\n[Tool call: ${fc.name}(${JSON.stringify(args)})]\n`
+              );
+              const result = executeToolCall({ name: fc.name, args });
+              setTranscript((prev) => `${prev}[Tool result: ${result}]\n`);
+              return {
+                id: fc.id,
+                name: fc.name,
+                response: JSON.parse(result),
+              };
+            }
+          );
+          ws.send({ toolResponse: { functionResponses } });
+          return;
+        }
+
+        if (data.toolCallCancellation) {
+          console.log(
+            "[useRealtime] Google tool call cancelled:",
+            data.toolCallCancellation.ids
+          );
+          return;
+        }
+
         const serverContent = data.serverContent;
         if (serverContent) {
           handleGoogleServerContent(
@@ -212,6 +273,15 @@ export const useRealtime = (opts: RealtimeOpts) => {
             },
           ],
         },
+        tools: [
+          {
+            functionDeclarations: TOOLS.map((t) => ({
+              name: t.name,
+              description: t.description,
+              parameters: t.parameters,
+            })),
+          },
+        ],
       };
 
       ws.connect({ token: args.session.token, setup });
